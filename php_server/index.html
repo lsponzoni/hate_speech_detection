@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anotação — Discurso de Ódio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* ── Reset & Base ──────────────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #0e0e12;
+    --surface:   #17171e;
+    --surface2:  #1f1f2a;
+    --border:    #2e2e3e;
+    --text:      #e8e6f0;
+    --muted:     #7b7a8e;
+    --accent:    #7c6af7;
+    --accent-glow: rgba(124, 106, 247, 0.25);
+
+    --pos:       #22c55e;
+    --pos-bg:    rgba(34, 197, 94, 0.12);
+    --neu:       #94a3b8;
+    --neu-bg:    rgba(148, 163, 184, 0.10);
+    --hate:      #ef4444;
+    --hate-bg:   rgba(239, 68, 68, 0.12);
+
+    --radius:    14px;
+    --radius-sm: 8px;
+    --font-body: 'Nunito', sans-serif;
+    --font-display: 'DM Serif Display', serif;
+    --font-mono:  'DM Mono', monospace;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* ── Top bar ───────────────────────────────────────────────────────── */
+  header {
+    width: 100%;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+
+  .logo {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    color: var(--text);
+    letter-spacing: -.5px;
+  }
+
+  .logo em { color: var(--accent); font-style: italic; }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .status-badge {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    padding: 4px 10px;
+    border-radius: 99px;
+    border: 1px solid;
+    letter-spacing: .04em;
+  }
+  .status-badge.online  { color: var(--pos); border-color: var(--pos); background: var(--pos-bg); }
+  .status-badge.offline { color: var(--hate); border-color: var(--hate); background: var(--hate-bg); }
+
+  .annotator-chip {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  /* ── Main layout ───────────────────────────────────────────────────── */
+  main {
+    width: 100%;
+    max-width: 780px;
+    padding: 32px 20px 80px;
+    flex: 1;
+  }
+
+  /* ── Progress ──────────────────────────────────────────────────────── */
+  .progress-wrap {
+    margin-bottom: 28px;
+  }
+
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
+
+  .progress-bar {
+    height: 6px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), #a78bfa);
+    border-radius: 99px;
+    transition: width 0.4s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* ── Sentence card ─────────────────────────────────────────────────── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px;
+    margin-bottom: 24px;
+    position: relative;
+    animation: card-in .35s cubic-bezier(.4,0,.2,1);
+  }
+
+  @keyframes card-in {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-label {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--muted);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .sentence-text {
+    font-family: var(--font-display);
+    font-size: 1.55rem;
+    line-height: 1.45;
+    color: var(--text);
+    word-break: break-word;
+  }
+
+  /* ── Evaluation buttons ────────────────────────────────────────────── */
+  .eval-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-top: 28px;
+  }
+
+  .eval-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 18px 12px;
+    border-radius: var(--radius);
+    border: 2px solid var(--border);
+    background: var(--surface2);
+    cursor: pointer;
+    transition: all .2s;
+    font-family: var(--font-body);
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+
+  .eval-btn .icon { font-size: 1.5rem; }
+
+  .eval-btn:hover { border-color: currentColor; transform: translateY(-2px); }
+
+  .eval-btn.pos { --c: var(--pos); --cbg: var(--pos-bg); }
+  .eval-btn.neu { --c: var(--neu); --cbg: var(--neu-bg); }
+  .eval-btn.hate { --c: var(--hate); --cbg: var(--hate-bg); }
+
+  .eval-btn.active {
+    border-color: var(--c);
+    background: var(--cbg);
+    color: var(--c);
+    box-shadow: 0 0 0 4px rgba(var(--c-rgb, 0,0,0),.08);
+  }
+
+  .eval-btn.pos.active  { box-shadow: 0 0 0 4px rgba(34,197,94,.12); }
+  .eval-btn.neu.active  { box-shadow: 0 0 0 4px rgba(148,163,184,.1); }
+  .eval-btn.hate.active { box-shadow: 0 0 0 4px rgba(239,68,68,.14); }
+
+  /* ── Hate categories ───────────────────────────────────────────────── */
+  .hate-section {
+    display: none;
+    margin-top: 24px;
+    animation: fade-in .3s ease;
+  }
+
+  .hate-section.visible { display: block; }
+
+  @keyframes fade-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-title {
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--muted);
+    margin-bottom: 12px;
+    margin-top: 20px;
+  }
+
+  .section-title:first-child { margin-top: 0; }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .chip {
+    padding: 7px 14px;
+    border-radius: 99px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all .18s;
+    user-select: none;
+  }
+
+  .chip:hover { border-color: var(--hate); color: var(--hate); }
+
+  .chip.selected {
+    background: var(--hate-bg);
+    border-color: var(--hate);
+    color: var(--hate);
+  }
+
+  .chip.emoji-pos { }
+  .chip.emoji-pos:hover { border-color: var(--pos); color: var(--pos); }
+  .chip.emoji-pos.selected {
+    background: var(--pos-bg);
+    border-color: var(--pos);
+    color: var(--pos);
+  }
+
+  /* ── Bottom action bar ─────────────────────────────────────────────── */
+  .action-bar {
+    display: flex;
+    gap: 12px;
+    margin-top: 28px;
+    justify-content: flex-end;
+  }
+
+  .btn {
+    padding: 12px 24px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-body);
+    font-weight: 800;
+    font-size: 0.9rem;
+    cursor: pointer;
+    border: none;
+    transition: all .2s;
+    letter-spacing: .02em;
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  .btn-ghost:hover { background: var(--surface2); color: var(--text); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+    box-shadow: 0 4px 18px var(--accent-glow);
+  }
+
+  .btn-primary:hover {
+    background: #6b59e8;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 24px var(--accent-glow);
+  }
+
+  .btn-primary:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* ── Toast notifications ───────────────────────────────────────────── */
+  #toast-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 9999;
+  }
+
+  .toast {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 18px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    max-width: 320px;
+    animation: toast-in .3s ease;
+    box-shadow: 0 8px 32px rgba(0,0,0,.4);
+  }
+
+  .toast.success { border-left: 3px solid var(--pos); }
+  .toast.error   { border-left: 3px solid var(--hate); }
+  .toast.info    { border-left: 3px solid var(--accent); }
+  .toast.warning { border-left: 3px solid #f59e0b; }
+
+  @keyframes toast-in {
+    from { opacity: 0; transform: translateX(20px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+
+  /* ── Empty / loading states ────────────────────────────────────────── */
+  .center-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 20px;
+    text-align: center;
+    gap: 16px;
+  }
+
+  .center-state .big-icon { font-size: 3.5rem; }
+
+  .center-state h2 {
+    font-family: var(--font-display);
+    font-size: 1.8rem;
+  }
+
+  .center-state p {
+    color: var(--muted);
+    max-width: 380px;
+    line-height: 1.6;
+    font-size: 0.95rem;
+  }
+
+  .spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Upload queue badge ────────────────────────────────────────────── */
+  .queue-badge {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: #f59e0b;
+    border: 1px solid #f59e0b;
+    background: rgba(245,158,11,.1);
+    padding: 4px 10px;
+    border-radius: 99px;
+  }
+
+  /* ── Submission result ─────────────────────────────────────────────── */
+  .gold-result {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px 20px;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 16px;
+  }
+
+  .gold-result strong { color: var(--text); }
+
+  /* ── Responsive ────────────────────────────────────────────────────── */
+  @media (max-width: 520px) {
+    .eval-group { grid-template-columns: 1fr; }
+    .sentence-text { font-size: 1.25rem; }
+    header { padding: 12px 16px; }
+    .card { padding: 22px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Código <em>Não Binário</em> · Anotação</div>
+  <div class="header-right">
+    <span id="queue-badge" class="queue-badge" style="display:none"></span>
+    <span id="status-badge" class="status-badge offline">offline</span>
+    <span class="annotator-chip" id="annotator-label"></span>
+  </div>
+</header>
+
+<main id="app">
+  <div class="center-state">
+    <div class="spinner"></div>
+    <p>Carregando sentenças…</p>
+  </div>
+</main>
+
+<div id="toast-container"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════════
+// CONFIG — change API_BASE to match your server
+// ═══════════════════════════════════════════════════════════════════════════
+const CONFIG = {
+  API_BASE:       'api.php',   // relative or absolute URL
+  BATCH_SIZE:     200,         // sentences requested per fetch
+  GOLD_PER_BATCH: 3,
+  ANNOTATIONS_PER_UPLOAD: 10, // upload after every N annotations
+  CACHE_KEY_SENTENCES: 'cnb_sentences_cache',
+  CACHE_KEY_PENDING:   'cnb_pending_upload',
+  CACHE_KEY_ANNOTATOR: 'cnb_annotator_id',
+};
+
+// ── Column definitions ────────────────────────────────────────────────────
+const HATE_COLUMNS = [
+  { id: 'assedio_insulto',             label: 'Assédio e insulto' },
+  { id: 'ameaca_incitacao',            label: 'Ameaça e incitação' },
+  { id: 'patologizacao_pseudociencia', label: 'Patologização e pseudociência' },
+  { id: 'transfobia',                  label: 'Transfobia' },
+  { id: 'homofobia',                   label: 'Homofobia' },
+  { id: 'lesbofobia',                  label: 'Lesbofobia' },
+  { id: 'bifobia',                     label: 'Bifobia' },
+  { id: 'intersexofobia',              label: 'Intersexofobia' },
+  { id: 'lgbtfobia',                   label: 'LGBTfobia geral' },
+  { id: 'racismo',                     label: 'Racismo' },
+  { id: 'gordofobia',                  label: 'Gordofobia' },
+  { id: 'intolerancia_religiosa',      label: 'Intolerância religiosa' },
+  { id: 'misgendering_deadnaming',     label: 'Misgendering e deadnaming' },
+  { id: 'desumanizacao_animalizacao',  label: 'Desumanização e animalização' },
+  { id: 'sexualizacao_assedio_sexual', label: 'Sexualização e assédio sexual' },
+  { id: 'panico_moral_criancas',       label: 'Pânico moral sobre crianças' },
+  { id: 'desinformacao_genero',        label: 'Desinformação sobre gênero' },
+];
+
+const EMOJI_NEG_COLUMNS = [
+  { id: 'emoji_negacao_identidade', label: '🚫 Negação de identidade' },
+  { id: 'emoji_violencia',          label: '⚔️ Violência' },
+  { id: 'emoji_desumanizacao',      label: '🐒 Desumanização' },
+  { id: 'emoji_morte',              label: '💀 Morte' },
+  { id: 'emoji_zombaria',           label: '🤡 Zombaria' },
+];
+
+const EMOJI_POS_COLUMNS = [
+  { id: 'emoji_positivo', label: '✨ Emoji positivo' },
+];
+
+// ═══════════════════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════════════════
+const state = {
+  sentences:       [],   // current working queue
+  currentIndex:    0,
+  currentAnswer:   null, // { avaliacao, hate_cols, emoji_cols }
+  pendingUpload:   [],   // annotations not yet uploaded
+  annotatorId:     '',
+  online:          navigator.onLine,
+  uploading:       false,
+};
+
+// ─── Annotator identity ───────────────────────────────────────────────────
+(function initAnnotator() {
+  let id = localStorage.getItem(CONFIG.CACHE_KEY_ANNOTATOR);
+  if (!id) {
+    id = 'user_' + Math.random().toString(36).slice(2,10);
+    localStorage.setItem(CONFIG.CACHE_KEY_ANNOTATOR, id);
+  }
+  state.annotatorId = id;
+  document.getElementById('annotator-label').textContent = id;
+})();
+
+// ─── Restore pending ─────────────────────────────────────────────────────
+(function restorePending() {
+  try {
+    const raw = localStorage.getItem(CONFIG.CACHE_KEY_PENDING);
+    if (raw) state.pendingUpload = JSON.parse(raw);
+  } catch(e) {}
+})();
+
+// ─── Restore cached sentences ─────────────────────────────────────────────
+(function restoreCache() {
+  try {
+    const raw = localStorage.getItem(CONFIG.CACHE_KEY_SENTENCES);
+    if (raw) {
+      state.sentences = JSON.parse(raw);
+      state.currentIndex = 0;
+    }
+  } catch(e) {}
+})();
+
+// ═══════════════════════════════════════════════════════════════════════════
+// NETWORK
+// ═══════════════════════════════════════════════════════════════════════════
+function setOnline(val) {
+  state.online = val;
+  const badge = document.getElementById('status-badge');
+  badge.textContent = val ? 'online' : 'offline';
+  badge.className = 'status-badge ' + (val ? 'online' : 'offline');
+}
+
+window.addEventListener('online',  () => { setOnline(true);  tryUploadPending(); fetchMoreIfNeeded(); });
+window.addEventListener('offline', () => setOnline(false));
+setOnline(navigator.onLine);
+
+async function apiFetch(params, body = null) {
+  const url = CONFIG.API_BASE + '?' + new URLSearchParams(params);
+  const opts = { headers: { 'Content-Type': 'application/json' } };
+  if (body) { opts.method = 'POST'; opts.body = JSON.stringify(body); }
+  const res = await fetch(url, opts);
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return res.json();
+}
+
+async function fetchSentences() {
+  const data = await apiFetch({ action: 'sample', n: CONFIG.BATCH_SIZE });
+  return data.sentences || [];
+}
+
+async function uploadAnnotations(annotations) {
+  return apiFetch({ action: 'submit' }, {
+    annotator_id: state.annotatorId,
+    annotations,
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// CACHE HELPERS
+// ═══════════════════════════════════════════════════════════════════════════
+function saveSentencesCache() {
+  try {
+    localStorage.setItem(CONFIG.CACHE_KEY_SENTENCES, JSON.stringify(state.sentences));
+  } catch(e) {}
+}
+
+function savePendingUpload() {
+  try {
+    localStorage.setItem(CONFIG.CACHE_KEY_PENDING, JSON.stringify(state.pendingUpload));
+  } catch(e) {}
+  updateQueueBadge();
+}
+
+function updateQueueBadge() {
+  const badge = document.getElementById('queue-badge');
+  if (state.pendingUpload.length > 0) {
+    badge.style.display = '';
+    badge.textContent = state.pendingUpload.length + ' pendentes';
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// MAIN FLOW
+// ═══════════════════════════════════════════════════════════════════════════
+async function init() {
+  updateQueueBadge();
+
+  if (state.sentences.length === 0) {
+    await fetchMoreIfNeeded();
+  } else {
+    render();
+  }
+
+  // Try to flush pending even if we already have sentences
+  if (state.online && state.pendingUpload.length > 0) {
+    tryUploadPending();
+  }
+}
+
+async function fetchMoreIfNeeded() {
+  if (state.sentences.length > state.currentIndex) {
+    render();
+    return;
+  }
+
+  if (!state.online) {
+    renderEmpty('offline');
+    return;
+  }
+
+  renderLoading();
+  try {
+    const sentences = await fetchSentences();
+    if (sentences.length === 0) {
+      renderEmpty('done');
+      return;
+    }
+    state.sentences   = sentences;
+    state.currentIndex = 0;
+    saveSentencesCache();
+    render();
+    toast('Novas sentenças carregadas!', 'info');
+  } catch(e) {
+    console.error(e);
+    renderEmpty('error');
+  }
+}
+
+function currentSentence() {
+  return state.sentences[state.currentIndex] || null;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// ANSWER HANDLING
+// ═══════════════════════════════════════════════════════════════════════════
+function blankAnswer() {
+  return {
+    avaliacao:   null,
+    hate_cols:   {},
+    emoji_cols:  {},
+  };
+}
+
+function setEvaluation(val) {
+  if (!state.currentAnswer) state.currentAnswer = blankAnswer();
+  state.currentAnswer.avaliacao = val;
+
+  // Show/hide hate section
+  document.querySelectorAll('.eval-btn').forEach(b => b.classList.remove('active'));
+  const btn = document.querySelector(`.eval-btn[data-val="${val}"]`);
+  if (btn) btn.classList.add('active');
+
+  const hateSection = document.getElementById('hate-section');
+  if (val === 'odio') {
+    hateSection.classList.add('visible');
+  } else {
+    hateSection.classList.remove('visible');
+    state.currentAnswer.hate_cols = {};
+    state.currentAnswer.emoji_cols = {};
+    // Deselect chips
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+  }
+
+  document.getElementById('btn-confirm').disabled = false;
+}
+
+function toggleChip(col, type) {
+  if (!state.currentAnswer) return;
+  const map = type === 'hate' ? state.currentAnswer.hate_cols : state.currentAnswer.emoji_cols;
+  map[col] = map[col] ? 0 : 1;
+
+  const chip = document.querySelector(`.chip[data-col="${col}"]`);
+  if (chip) chip.classList.toggle('selected', !!map[col]);
+}
+
+function confirmAnswer() {
+  const sentence = currentSentence();
+  if (!sentence || !state.currentAnswer?.avaliacao) return;
+
+  const ann = buildAnnotation(sentence, state.currentAnswer);
+  state.pendingUpload.push(ann);
+  savePendingUpload();
+
+  // Advance
+  state.currentIndex++;
+  state.currentAnswer = null;
+
+  // Remove annotated sentence from cache
+  const remaining = state.sentences.slice(state.currentIndex);
+  // Only save remaining
+  try {
+    localStorage.setItem(CONFIG.CACHE_KEY_SENTENCES, JSON.stringify(remaining));
+  } catch(e) {}
+
+  // Upload every N annotations
+  if (state.pendingUpload.length >= CONFIG.ANNOTATIONS_PER_UPLOAD && state.online && !state.uploading) {
+    tryUploadPending();
+  }
+
+  // Check if we need more
+  if (state.currentIndex >= state.sentences.length) {
+    fetchMoreIfNeeded();
+  } else {
+    render();
+  }
+}
+
+function skipAnswer() {
+  const sentence = currentSentence();
+  if (!sentence) return;
+
+  const ann = buildAnnotation(sentence, { avaliacao: 'nao_respondido' });
+  // Skipped sentences: don't add to pending (we don't upload skips)
+
+  state.currentIndex++;
+  state.currentAnswer = null;
+
+  if (state.currentIndex >= state.sentences.length) {
+    fetchMoreIfNeeded();
+  } else {
+    render();
+  }
+}
+
+function buildAnnotation(sentence, answer) {
+  const ann = {
+    id:           sentence.id,
+    _is_gold:     sentence._is_gold || false,
+    avaliacao:    answer.avaliacao || 'nao_respondido',
+    has_emoji:    0,
+  };
+
+  // Hate cols
+  HATE_COLUMNS.forEach(c => {
+    ann[c.id] = (answer.hate_cols && answer.hate_cols[c.id]) ? 1 : 0;
+  });
+
+  // Emoji cols
+  [...EMOJI_NEG_COLUMNS, ...EMOJI_POS_COLUMNS].forEach(c => {
+    ann[c.id] = (answer.emoji_cols && answer.emoji_cols[c.id]) ? 1 : 0;
+    if (ann[c.id]) ann.has_emoji = 1;
+  });
+
+  return ann;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// UPLOAD
+// ═══════════════════════════════════════════════════════════════════════════
+async function tryUploadPending() {
+  if (state.uploading || !state.online || state.pendingUpload.length === 0) return;
+  state.uploading = true;
+
+  const batch = [...state.pendingUpload];
+  try {
+    const result = await uploadAnnotations(batch);
+    if (result.accepted) {
+      state.pendingUpload = state.pendingUpload.slice(batch.length);
+      savePendingUpload();
+      toast(`✓ ${result.votes_added} anotações enviadas. Acerto nas sentenças de controle: ${result.gold_correct}/${result.gold_total}`, 'success');
+    } else {
+      toast(`Controle de qualidade: ${result.gold_correct}/${result.gold_total} corretas. Tente com mais atenção.`, 'warning');
+      // Keep pending for retry
+    }
+  } catch(e) {
+    toast('Falha ao enviar. Dados salvos localmente.', 'error');
+  } finally {
+    state.uploading = false;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════════════════════════════════════
+function render() {
+  const sentence = currentSentence();
+  if (!sentence) { renderEmpty('done'); return; }
+
+  state.currentAnswer = blankAnswer();
+
+  const total    = state.sentences.length;
+  const done     = state.currentIndex;
+  const pct      = Math.round((done / total) * 100);
+
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span>Sentença ${done + 1} de ${total}</span>
+        <span>${pct}% concluído</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Comentário a avaliar</div>
+      <div class="sentence-text" id="sentence-text">${escapeHtml(sentence.text || '')}</div>
+
+      <div class="eval-group">
+        <button class="eval-btn pos" data-val="positivo" onclick="setEvaluation('positivo')">
+          <span class="icon">😊</span>
+          Positivo
+        </button>
+        <button class="eval-btn neu" data-val="neutro" onclick="setEvaluation('neutro')">
+          <span class="icon">😐</span>
+          Neutro
+        </button>
+        <button class="eval-btn hate" data-val="odio" onclick="setEvaluation('odio')">
+          <span class="icon">🔥</span>
+          Ódio
+        </button>
+      </div>
+
+      <!-- Hate detail section -->
+      <div class="hate-section" id="hate-section">
+        <div class="section-title">Categorias de ódio presentes</div>
+        <div class="chips">
+          ${HATE_COLUMNS.map(c => `
+            <div class="chip" data-col="${c.id}" onclick="toggleChip('${c.id}','hate')">${c.label}</div>
+          `).join('')}
+        </div>
+
+        <div class="section-title" style="margin-top:18px">Emojis negativos presentes</div>
+        <div class="chips">
+          ${EMOJI_NEG_COLUMNS.map(c => `
+            <div class="chip" data-col="${c.id}" onclick="toggleChip('${c.id}','emoji')">${c.label}</div>
+          `).join('')}
+        </div>
+
+        <div class="section-title" style="margin-top:18px">Emojis positivos presentes</div>
+        <div class="chips">
+          ${EMOJI_POS_COLUMNS.map(c => `
+            <div class="chip emoji-pos" data-col="${c.id}" onclick="toggleChip('${c.id}','emoji')">${c.label}</div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <button class="btn btn-ghost" onclick="skipAnswer()">Pular →</button>
+      <button class="btn btn-primary" id="btn-confirm" disabled onclick="confirmAnswer()">Confirmar</button>
+    </div>
+  `;
+}
+
+function renderLoading() {
+  document.getElementById('app').innerHTML = `
+    <div class="center-state">
+      <div class="spinner"></div>
+      <p>Buscando novas sentenças do servidor…</p>
+    </div>`;
+}
+
+function renderEmpty(reason) {
+  const msgs = {
+    offline: {
+      icon: '📡',
+      title: 'Sem conexão',
+      body: 'Você está offline e o cache de sentenças acabou. Conecte-se à internet para continuar.',
+      btn: true,
+    },
+    done: {
+      icon: '🎉',
+      title: 'Parabéns!',
+      body: 'Você anotou todas as sentenças disponíveis por enquanto. Volte mais tarde ou sincronize para enviar seus dados.',
+      btn: true,
+    },
+    error: {
+      icon: '⚠️',
+      title: 'Erro ao carregar',
+      body: 'Não foi possível conectar ao servidor. Tente novamente em alguns instantes.',
+      btn: true,
+    },
+  };
+  const m = msgs[reason] || msgs.error;
+  document.getElementById('app').innerHTML = `
+    <div class="center-state">
+      <div class="big-icon">${m.icon}</div>
+      <h2>${m.title}</h2>
+      <p>${m.body}</p>
+      ${m.btn ? `<button class="btn btn-primary" onclick="fetchMoreIfNeeded()">Tentar novamente</button>` : ''}
+      ${state.pendingUpload.length > 0 && state.online ? `
+        <button class="btn btn-ghost" onclick="tryUploadPending()">
+          Enviar ${state.pendingUpload.length} anotações pendentes
+        </button>` : ''}
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════════════════════════════
+function toast(msg, type = 'info', duration = 5000) {
+  const c = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = msg;
+  c.appendChild(el);
+  setTimeout(() => el.remove(), duration);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════════════════════════════════
+function escapeHtml(str) {
+  return str
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// BOOT
+// ═══════════════════════════════════════════════════════════════════════════
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Anotação CNB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0e0e12; --surface: #17171e; --surface2: #1f1f2a;
+    --border: #2e2e3e; --text: #e8e6f0; --muted: #7b7a8e;
+    --accent: #7c6af7; --pos: #22c55e; --hate: #ef4444;
+    --warn: #f59e0b;
+    --font-body: 'Nunito', sans-serif;
+    --font-display: 'DM Serif Display', serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+  body { font-family: var(--font-body); background: var(--bg); color: var(--text); min-height: 100vh; }
+  header {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 14px 32px; display: flex; align-items: center; gap: 20px;
+  }
+  header h1 { font-family: var(--font-display); font-size: 1.3rem; }
+  header h1 em { color: var(--accent); font-style: italic; }
+  .badge {
+    font-family: var(--font-mono); font-size: 0.68rem; padding: 3px 10px;
+    border-radius: 99px; border: 1px solid var(--accent); color: var(--accent);
+    background: rgba(124,106,247,.1);
+  }
+  main { max-width: 960px; margin: 0 auto; padding: 40px 24px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 40px; }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 20px 22px;
+  }
+  .stat-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin-bottom: 8px; }
+  .stat-value { font-family: var(--font-mono); font-size: 2rem; font-weight: 500; color: var(--text); }
+  .section-title { font-family: var(--font-display); font-size: 1.5rem; margin-bottom: 20px; }
+  .export-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 28px 32px; margin-bottom: 20px;
+  }
+  .export-card h3 { font-size: 1rem; font-weight: 800; margin-bottom: 6px; }
+  .export-card p { font-size: 0.85rem; color: var(--muted); margin-bottom: 20px; line-height: 1.6; }
+  .btn {
+    padding: 11px 22px; border-radius: 8px; font-family: var(--font-body);
+    font-weight: 800; font-size: 0.88rem; cursor: pointer; border: none;
+    transition: all .2s; text-decoration: none; display: inline-block;
+  }
+  .btn-primary { background: var(--accent); color: white; box-shadow: 0 4px 16px rgba(124,106,247,.3); }
+  .btn-primary:hover { background: #6b59e8; transform: translateY(-1px); }
+  .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+  .btn-ghost:hover { background: var(--surface2); color: var(--text); }
+  .spinner { width: 20px; height: 20px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; display: inline-block; vertical-align: middle; margin-right: 8px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>CNB <em>Admin</em></h1>
+  <span class="badge">Painel de Controle</span>
+</header>
+<main>
+  <div id="stats-section">
+    <div class="grid" id="stats-grid">
+      <div class="stat-card"><div class="stat-label">Carregando</div><div class="stat-value"><span class="spinner"></span></div></div>
+    </div>
+  </div>
+
+  <h2 class="section-title">Exportar Dados Agregados</h2>
+
+  <div class="export-card">
+    <h3>📄 CSV (UTF-8)</h3>
+    <p>Exporta o dataset crowd-anotado com votos agregados por maioria, em formato CSV com delimitador vírgula. Compatível com Excel, Google Sheets e pandas.</p>
+    <a class="btn btn-primary" href="api.php?action=export&format=csv" target="_blank">Baixar CSV</a>
+  </div>
+
+  <div class="export-card">
+    <h3>⚡ Parquet</h3>
+    <p>Exporta o mesmo dataset em formato Parquet otimizado (requer Python + pyarrow no servidor). Se não disponível, retorna CSV automaticamente.</p>
+    <a class="btn btn-primary" href="api.php?action=export&format=parquet" target="_blank">Baixar Parquet</a>
+  </div>
+
+  <div style="margin-top: 32px;">
+    <a class="btn btn-ghost" href="index.html">← Voltar para anotação</a>
+  </div>
+</main>
+
+<script>
+async function loadStats() {
+  try {
+    const res = await fetch('api.php?action=stats');
+    const data = await res.json();
+    const grid = document.getElementById('stats-grid');
+    const items = [
+      { label: 'Total de Sentenças (S)', value: data.sentences_total ?? '–' },
+      { label: 'Sentenças Votadas', value: data.sentences_voted ?? '–' },
+      { label: 'Sem Votos Ainda', value: data.sentences_unvoted ?? '–' },
+      { label: 'Total de Votos', value: data.total_votes_cast ?? '–' },
+      { label: 'Média Votos/Sentença', value: data.avg_votes_per_sentence ?? '–' },
+      { label: 'Sentenças Gold (A)', value: data.gold_total ?? '–' },
+    ];
+    grid.innerHTML = items.map(i => `
+      <div class="stat-card">
+        <div class="stat-label">${i.label}</div>
+        <div class="stat-value">${i.value}</div>
+      </div>`).join('');
+  } catch(e) {
+    document.getElementById('stats-grid').innerHTML =
+      '<div class="stat-card"><div class="stat-label">Erro</div><div class="stat-value" style="font-size:1rem;color:#ef4444">Não foi possível carregar.</div></div>';
+  }
+}
+loadStats();
+</script>
+</body>
+</html>

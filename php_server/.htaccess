@@ -1,0 +1,31 @@
+# Apache configuration for Annotation Server
+Options -Indexes
+
+# Protect data directory from direct access
+<FilesMatch "^(crowd_votes\.json|sentences\.csv|annotated_gold\.csv)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # Block direct access to data/ directory
+    RewriteRule ^data/ - [F,L]
+    # Block direct access to exports/ directory (use API instead)
+    RewriteRule ^exports/ - [F,L]
+</IfModule>
+
+# Enable CORS
+<IfModule mod_headers.c>
+    Header set Access-Control-Allow-Origin "*"
+    Header set Access-Control-Allow-Methods "GET, POST, OPTIONS"
+    Header set Access-Control-Allow-Headers "Content-Type"
+</IfModule>
+
+# PHP settings
+<IfModule mod_php7.c>
+    php_value upload_max_filesize 20M
+    php_value post_max_size 20M
+    php_value memory_limit 256M
+    php_value max_execution_time 60
+</IfModule>
